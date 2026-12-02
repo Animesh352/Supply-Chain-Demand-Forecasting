@@ -38,6 +38,8 @@ FastAPI (/optimize)          Streamlit Dashboard
 
 ## Project structure
 
+All code lives in `project/`, which is also the Docker build context, so run every command from inside that folder.
+
 ```text
 project/
 ├── api/main.py
@@ -49,6 +51,7 @@ project/
 ├── optimization/inventory_policy.py
 ├── optimization/monte_carlo_simulation.py
 ├── scripts/train_model.py
+├── tests/test_inventory_policy.py
 ├── requirements.txt
 ├── Dockerfile
 └── README.md
@@ -77,9 +80,22 @@ Safety stock and reorder point use the normal-approximation formula with a confi
 
 - Safety Stock = z * sigma_demand * sqrt(lead_time)
 - Reorder Point = mean_demand * lead_time + safety_stock
-- EOQ = sqrt(2 * annual_demand * order_cost / holding_cost)
+- EOQ = sqrt(2 * annual_demand * order_cost / annual_holding_cost)
+
+The API takes `holding_cost` per unit per day, the same unit the Monte Carlo simulation uses, and multiplies it by 365 inside the EOQ formula.
 
 These are computed from the model's per-SKU residual standard deviation as the demand uncertainty estimate.
+
+## Tests
+
+Unit tests check the safety stock, reorder point and EOQ formulas, including edge cases such as zero demand variation and zero costs. They need only the Python standard library:
+
+```bash
+cd project
+python -m unittest discover -s tests -t . -v
+```
+
+GitHub Actions runs them on every push.
 
 ## Setup
 
