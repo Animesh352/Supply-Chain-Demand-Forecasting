@@ -1,10 +1,6 @@
 # Supply-Chain-Demand-Forecasting
 
-A production-style Python project for time-series demand forecasting and inventory decision optimization. Built on the M5 Walmart dataset with a FastAPI endpoint and Streamlit dashboard for delivery.
-
-## What this does
-
-Trains an XGBoost regressor on the M5 demand dataset, evaluates it with rolling-window backtesting, generates 30-day per-SKU forecasts, and computes Safety Stock/Reorder Point/EOQ inventory policies from those forecasts. Monte Carlo simulation lets you compare a baseline policy against an optimized one by sampling demand uncertainty.
+Demand forecasting and inventory planning on the M5 Walmart dataset. An XGBoost model forecasts 30 days of demand per SKU, and the forecasts are used to set safety stock, reorder point and order quantity. A Monte Carlo simulation compares a baseline policy with the optimized one. Results are available through a FastAPI endpoint and a Streamlit dashboard.
 
 ## Architecture
 
@@ -72,7 +68,7 @@ project/
 | Metrics | MAE, RMSE, RMSSE (Root Mean Squared Scaled Error) |
 | Forecasting | Recursive 30-day forecast per SKU using iterated one-step prediction |
 
-Fold-level MAE, RMSE, and RMSSE are printed to stdout during training. No precomputed results are committed because they depend on which stores and date range you train on -- run `scripts/train_model.py` to reproduce them on your own split.
+Fold-level MAE, RMSE, and RMSSE are printed to stdout during training. Results depend on the stores and date range you train on, so none are committed.
 
 ## Inventory optimization
 
@@ -139,11 +135,9 @@ streamlit run dashboard/app.py --server.port 8501
 
 Dashboard: `http://localhost:8501`
 
-## Important runtime note
+## Training at startup
 
-By default, the API and dashboard do **not** auto-train at startup. They expect a pre-trained model artifact at the configured path.
-
-To allow auto-training at startup:
+The API and dashboard expect a trained model at the configured path. To train one at startup instead:
 
 ```bash
 export AUTO_TRAIN_ON_STARTUP=1
